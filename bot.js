@@ -1,28 +1,36 @@
 // Run dotenv
 require('dotenv').config();
-const fs = require('fs'); 
-const wait = require('util').promisify(setTimeout)
-
-const Discord = require('discord.js');    
+const fs = require('fs');
+const wait = require('util').promisify(setTimeout);
+const { randomInt } = require('crypto');
 const { Client, GatewayIntentBits } = require('discord.js');
 
-
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
-var animal_list = ["dog", "fish", "bird", "bug"]
-
-client.on('clientReady', () => {
-    console.log(`Logged in as ${client.user.tag}!`);
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
 });
 
-client.on('messageCreate', async (msg) => {
-    if (!msg.author.bot) return;
-    const int_val = Number(msg.content);
-    if (msg.content.includes('You won') || msg.content.includes('You caught')) {
-      const random_num = Math.floor((Math.random() * animal_list.length));
-      await wait(3000);
-      msg.reply(animal_list[random_num]);
+client.once('clientReady', async () => {
+  console.log(`Logged in as ${client.user.tag}!`);
+
+  try {
+    const channel = await client.channels.fetch('1473579330113372221');
+    if (!channel || !channel.isTextBased()) {
+      console.error('Channel not found or is not a text channel.');
+      return;
     }
-  });
+    await woo(channel);
+  } catch (error) {
+    console.error('Unable to access the target channel:', error);
+  }
+});
 
+async function woo(channel) {
+  const randomNum = randomInt(600000, 3600000);
+  await wait(randomNum);
+  await channel.send('woo');
+  await woo(channel);
+}
 
-client.login(process.env.DISCORD_TOKEN);
+client.login(process.env.DISCORD_TOKEN).catch((error) => {
+  console.error('Failed to log in:', error);
+});
